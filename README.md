@@ -40,7 +40,7 @@ These can combine, so wind with snow shows both. At night the scene darkens, the
 
 ### Trash or recycling day
 
-Under the clock, a bar shows **TRASH** (blue) or **RECYCLE** (green) on the day before pickup and on pickup day; the rest of the week it's hidden. The schedule comes from the hauler's public pickup data and is rechecked every Thursday evening, so holiday shifts are picked up.
+Under the clock, a bar shows **TRASH** (blue) on trash day, or splits in half, **TRASH** (blue) and **RECYCLE** (green), when recycling goes out too. It appears the day before pickup and on pickup day; the rest of the week it's hidden. The schedule comes from the hauler's public pickup data and is rechecked every Thursday evening, so holiday shifts are picked up.
 
 ![Trash vs recycle](docs/screenshots/trash-recycle.png)
 

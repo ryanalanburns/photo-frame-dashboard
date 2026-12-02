@@ -413,7 +413,9 @@
     }
     if (!day) { box.className = 'hidden'; return; }
     if (trash.recycle.indexOf(dayKey(day)) >= 0) {
-      box.className = 'green'; $('trash-label').textContent = 'RECYCLE';
+      // recycling goes out with the trash: half blue, half green
+      box.className = 'both';
+      $('trash-label').innerHTML = '<span class="half blue">TRASH</span><span class="half green">RECYCLE</span>';
     } else {
       box.className = 'blue'; $('trash-label').textContent = 'TRASH';
     }

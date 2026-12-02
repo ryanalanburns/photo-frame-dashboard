@@ -34,6 +34,11 @@ html, body {
 }
 #trash.blue { background: #2563c9; }
 #trash.green { background: #24924a; }
+#trash.both { padding: 0; overflow: hidden; }
+#trash.both #trash-label { display: -webkit-flex; display: flex; }
+#trash .half { -webkit-flex: 1; flex: 1; padding: 3px 0; letter-spacing: 2px; }
+#trash .half.blue { background: #2563c9; }
+#trash .half.green { background: #24924a; }
 
 #clockbox {
   text-align: right;
@@ -231,6 +236,8 @@ html, body {
 #stage.dark #trash, #stage.dark #alert, #stage.dark .qk-mag { color: #c9c4ba; }
 #stage.dark #trash.blue { background: #1d4689; }
 #stage.dark #trash.green { background: #1b6635; }
+#stage.dark #trash .half.blue { background: #1d4689; }
+#stage.dark #trash .half.green { background: #1b6635; }
 #stage.dark .hr-rain { color: #4f7fb3; }
 #stage.dark .hr-rain.low { color: #6c675f; }
 #stage.dark #quake-map, #stage.dark #quake-loc { opacity: 0.6; border-color: #2a2e35; }
