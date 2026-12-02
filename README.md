@@ -20,14 +20,39 @@ Inspired by [wesbos/photo-frame-dashboard](https://github.com/wesbos/photo-frame
 | Weather alerts banner | National Weather Service | every 5 min |
 | Trash / recycling day (under the clock) | Republic Services pickup schedule | weekly |
 
-Plus:
+Also: a Seinfeld line of the day under the date.
 
-- **Live scene.** The mountains, sky, clouds, rain or snow, sun and moon follow the real time and weather. Stars come out at night.
-- **Dark mode from sunset to sunrise**, with dimmed text. The screen turns off at 11 PM and back on at 6 AM.
-- **A Seinfeld line of the day.**
-- **Tap any card for details**, and tap again to close it. It closes on its own after 2 minutes.
+## Features
+
+### A mountain scene that shows the weather
+
+The banner across the top is an SVG scene drawn by `dashboard/scene.js`. It follows the forecast for the rest of today:
+
+- **Clear:** the sun by day; the moon and stars at night.
+- **Cloudy:** clouds drift across.
+- **Rain:** rain clouds and falling rain, when the chance of rain is 50% or more.
+- **Snow:** snow clouds, falling snow, and snow caps on the peaks, when snow is forecast.
+- **Wind:** wind streaks, when gusts reach 30 mph or the wind reaches 20 mph.
+
+These can combine, so wind with snow shows both. At night the scene darkens, the moon shows its real phase, and the land is solid so the stars stay behind the mountains.
+
+![Weather scenes](docs/screenshots/scenes.png)
+
+### Trash or recycling day
+
+Under the clock, a bar shows **TRASH** (blue) or **RECYCLE** (green) on the day before pickup and on pickup day; the rest of the week it's hidden. The schedule comes from the hauler's public pickup data and is rechecked every Thursday evening, so holiday shifts are picked up.
+
+![Trash vs recycle](docs/screenshots/trash-recycle.png)
+
+### Dark mode and screen schedule
+
+Dark mode starts at sunset and ends at sunrise, both calculated for your location, and uses dimmed text that's easy to look at in a dark room. The screen turns fully off at 11 PM and back on at 6 AM. Both are set in `config.js`.
 
 ![Night](docs/screenshots/night.png)
+
+### Tap any card for details
+
+It's a touchscreen, so tapping a card opens a full-size view; tap anywhere to close it. It also closes on its own after 2 minutes.
 
 | Calendar: all of today | Right now: every reading + next 12 hours |
 | --- | --- |
@@ -110,6 +135,83 @@ Quirks worth knowing on this frame:
    ```
 
    Push files one at a time; pushing the whole folder hung on this frame.
+
+## For AI agents: build the same thing
+
+This section is written for a coding agent (Claude Code, Codex, Cursor and similar) helping someone turn their own Android photo frame or tablet into this dashboard. Paste it in with the repo, or point the agent at this file.
+
+### Ground rules
+
+- **Only work on a device the person owns, and ask before every write to it.** That includes installing apps, pushing files, changing settings and flashing partitions. Reading is fine.
+- **Back up before anything risky.** Read the full storage, or at least the boot partition, twice and compare hashes. Keep the stock boot image, and tell the person how to restore it.
+- **Never commit personal data.** Calendar iCal links are secret keys, and addresses and locations are personal. Keep them in `dashboard/config.js`, which is git-ignored, and use made-up data in screenshots.
+- **Never type passwords for the person** (Wi-Fi, Google, GitHub). Ask them to enter those on the device themselves.
+
+### Order of work
+
+1. **Identify the device** with `adb shell getprop`: model, SoC, Android version, and screen size (`wm size`). Then find the WebView version (`dumpsys package com.google.android.webview` or `com.android.webview`). The WebView version decides what JavaScript and CSS you can use.
+2. **Get a working ADB connection.**
+   - **If ADB is authorized**, skip the rooting steps.
+   - **If it shows `unauthorized` with no prompt, as on this frame:**
+     1. Get into the chip's USB loader mode. On Rockchip that's Rockusb, via recovery → "Reboot to bootloader", or `adb reboot bootloader` once ADB works.
+     2. Back up with a read-only tool (`scripts/rockusb_read.py`).
+     3. Patch the boot image to add `/adb_keys` and set `ro.secure=0` and `ro.debuggable=1` (`scripts/patch_boot2.py`).
+     4. Write the boot partition back.
+
+     Check every image by SHA-256 before writing it. Other chips (MediaTek, Allwinner) need their own tools; don't run the Rockusb scripts on them.
+3. **Build the page first, on a PC.** Run `python serve.py`, then use the `?at=` and `?scene=` test parameters to check every state before touching the device:
+   - day and night;
+   - each weather scene;
+   - trash day and recycle day;
+   - each detail view.
+
+   Take screenshots with headless Chrome or Edge (`--headless=new --window-size=1280,800 --screenshot=...`) and look at them.
+4. **Match the browser.** For an old WebView (Chrome 44 here):
+   - write ES5 only (`var`, `function`, no arrow functions, `let` or template strings);
+   - use flexbox with `-webkit-` prefixes, and no CSS grid, CSS variables or flex `gap`;
+   - use `-webkit-column-count` for columns.
+
+   If a newer WebView is available, you can relax these.
+5. **Build the kiosk app** (`kiosk/`):
+   - Use a full-screen WebView with a HOME intent filter, so it becomes the launcher.
+   - Load the page from the app's external files folder, so it can be updated with `adb push`.
+   - Add a native HTTP bridge for downloads. Old Android lacks newer root certificates (Let's Encrypt ISRG X1/X2, some Google Trust roots), and some data sites block cross-origin requests. Keep the bridge on an allow-list of hosts.
+6. **Install and set up the frame.** Install the app, push the page, and reload it with `am start ... --ez reload true`. Disable the vendor launcher or photo app and the OTA updater (`pm disable`, which can be undone). Then restart and confirm the dashboard comes up by itself.
+7. **Connect over Wi-Fi.** Set `persist.adb.tcp.port=5555`, then confirm it still needs a key (`scripts/adb_auth_probe.py` should report `AUTH`). If the router can't hold a fixed address because the device's MAC changes, set a static IP in Android's Wi-Fi settings.
+
+### Data sources (no keys needed except optional NYT)
+
+| Data | Endpoint |
+| --- | --- |
+| Forecast, hourly, grid, current, alerts | `api.weather.gov/points/{lat},{lon}`, then the URLs it returns; `/alerts/active?point=` |
+| Air quality | `air-quality-api.open-meteo.com/v1/air-quality` |
+| Earthquakes | `earthquake.usgs.gov/earthquakes/feed/v1.0/summary/all_day.geojson` |
+| Map tiles | `server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}` |
+| News | `rss.nytimes.com/services/xml/rss/nyt/HomePage.xml`, or the Top Stories API with a key |
+| Calendar | Google Calendar → Settings → the calendar → "Secret address in iCal format" (parsed by `dashboard/ics.js`, which handles repeating events) |
+| Trash / recycling | Republic Services `publicPickup?siteAddressHash=...`; other haulers need their own source |
+
+### Pitfalls this build hit
+
+| Symptom | Fix |
+| --- | --- |
+| `adb push` of a whole folder hangs | Push files one at a time |
+| Git Bash mangles device paths | `MSYS_NO_PATHCONV=1` |
+| Vendor ROM blocks third-party start at boot ("process is bad") | Init service in the boot image runs `am start` |
+| `uiautomator` and `app_process` tools get killed | Drive Settings with `screencap` and `input tap`/`input text`; put native features in the app |
+| No sound from `tinyplay` | Mixer path is `OFF` while idle; play through `MediaPlayer` in the app |
+| DHCP reservation doesn't hold | MAC randomizes each Wi-Fi start; use a static IP on the device |
+| Network fetches fail right after boot | Expected; the page retries on its normal schedule |
+| Weather card duplicates itself | Pair NWS day and night periods into one tile per day |
+
+### Done means
+
+- The dashboard is on screen after a cold restart, with no touch needed.
+- Every card fills with live data within a few minutes.
+- Dark mode switches at sunset.
+- Tapping each card opens its detail view.
+- ADB works over Wi-Fi and still asks for a key.
+- `git status` shows no `config.js`, backups or keystore.
 
 ## Credits
 
