@@ -148,8 +148,10 @@ public class HttpBridge {
           err = e.toString();
           Log.w(MainActivity.TAG, "GET failed " + url + ": " + err);
         }
-        final String js = "window.__httpDone && window.__httpDone(" + id + "," + JSONObject.quote(err) + ","
-            + (body == null ? "null" : JSONObject.quote(body)) + ")";
+        // JSON allows U+2028/U+2029 inside strings but old JavaScript does not, so escape them.
+        final String js = ("window.__httpDone && window.__httpDone(" + id + "," + JSONObject.quote(err) + ","
+            + (body == null ? "null" : JSONObject.quote(body)) + ")")
+            .replace("\u2028", "\\u2028").replace("\u2029", "\\u2029");
         activity.runOnUiThread(new Runnable() {
           public void run() { web.evaluateJavascript(js, null); }
         });
