@@ -1,0 +1,246 @@
+/* Chrome 44 safe: no CSS variables, no grid, no flex gap. Fixed 1280x800 stage. */
+html, body {
+  margin: 0; padding: 0; overflow: hidden;
+  background: #e9e2d4;
+  font-family: Roboto, "Segoe UI", Helvetica, Arial, sans-serif;
+  color: #2a2925;
+}
+#stage {
+  position: absolute; left: 0; top: 0;
+  width: 1280px; height: 800px; overflow: hidden;
+  background: #f5f0e6;
+  -webkit-transform-origin: 0 0; transform-origin: 0 0;
+}
+.hidden { display: none !important; }
+
+/* Header + mountain scene */
+#header { position: absolute; left: 0; top: 0; width: 1280px; height: 230px; }
+#scene, #scene-svg, #scene-fx { position: absolute; left: 0; top: 0; width: 1280px; height: 230px; }
+#greeting { position: absolute; left: 32px; top: 22px; width: 560px; }
+#hello { font-size: 32px; font-weight: 500; }
+#date { font-size: 20px; color: #5f5a50; margin-top: 2px; }
+#quote { font-size: 16px; font-style: italic; color: #7a4f12; text-shadow: 0 0 6px rgba(245, 240, 230, 0.9); margin-top: 8px; line-height: 1.3; max-width: 520px; }
+#quote .who { font-style: normal; font-size: 14px; color: #95703a; }
+
+#topright {
+  position: absolute; right: 24px; top: 18px;
+  display: -webkit-flex; display: flex;
+  -webkit-align-items: flex-start; align-items: flex-start;
+}
+/* Trash / recycling reminder: a full-width bar under the time */
+#trash {
+  margin-top: 6px; padding: 3px 0; border-radius: 10px; text-align: center;
+  color: #fff; font-size: 18px; font-weight: 700; letter-spacing: 3px; line-height: 24px;
+}
+#trash.blue { background: #2563c9; }
+#trash.green { background: #24924a; }
+
+#clockbox {
+  text-align: right;
+  background: rgba(245, 240, 230, 0.88);
+  border-radius: 20px; padding: 8px 18px 8px;
+}
+#location {
+  display: inline-block; font-size: 16px; color: #4f4a41;
+  padding: 4px 14px; border-radius: 999px;
+  background: #fff; border: 1px solid #e0d6c3;
+}
+#clock { font-size: 88px; font-weight: 300; line-height: 1; margin-top: 6px; letter-spacing: -2px; white-space: nowrap; }
+#clock-ampm { font-size: 26px; font-weight: 500; margin-left: 8px; letter-spacing: 0; }
+
+#alert {
+  position: absolute; left: 24px; right: 24px; top: 192px; height: 34px; box-sizing: border-box;
+  padding: 0 16px; border-radius: 12px; line-height: 34px;
+  color: #fff; font-size: 17px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.2);
+}
+#alert b { font-weight: 700; margin-right: 8px; }
+#alert.severe { background: #b3261e; }
+#alert.moderate { background: #d9541e; }
+#alert.minor { background: #c48a12; }
+
+/* Cards */
+.card {
+  position: absolute; box-sizing: border-box;
+  background: #fffdf8; border: 1px solid #e6dccb; border-radius: 18px;
+  padding: 16px 22px;
+}
+.card-title {
+  font-size: 15px; font-weight: 700; letter-spacing: 1.5px;
+  text-transform: uppercase; color: #8a8375;
+}
+.card-head {
+  display: -webkit-flex; display: flex;
+  -webkit-justify-content: space-between; justify-content: space-between;
+  -webkit-align-items: baseline; align-items: baseline;
+}
+#now-card { left: 24px; top: 246px; width: 340px; height: 284px; }
+#hourly-card { left: 380px; top: 246px; width: 876px; height: 284px; }
+#cal-card { left: 24px; top: 546px; width: 340px; height: 230px; }
+#out-card { left: 380px; top: 546px; width: 480px; height: 230px; overflow: hidden; }
+#quake-card { left: 876px; top: 546px; width: 380px; height: 230px; overflow: hidden; }
+
+/* Right now */
+#now-main {
+  display: -webkit-flex; display: flex;
+  -webkit-align-items: center; align-items: center;
+  -webkit-justify-content: space-between; justify-content: space-between;
+}
+#now-temp { font-size: 84px; font-weight: 300; line-height: 1.05; letter-spacing: -3px; }
+#now-cond { font-size: 22px; font-weight: 500; }
+#now-meta { font-size: 16px; color: #5f5a50; margin-top: 6px; line-height: 1.45; }
+#now-extra { font-size: 15px; color: #5f5a50; margin-top: 6px; line-height: 1.5; }
+.aqi-dot { display: inline-block; width: 10px; height: 10px; border-radius: 5px; margin-right: 6px; vertical-align: 0; }
+.moon-ic { vertical-align: -3px; margin-right: 4px; }
+
+/* Today / hourly */
+#today-summary { font-size: 17px; color: #5f5a50; }
+#hourly { display: -webkit-flex; display: flex; margin-top: 14px; }
+.hr {
+  width: 104px; margin-right: 10px; box-sizing: border-box;
+  background: #f6efe2; border-radius: 14px; padding: 9px 0 8px;
+  text-align: center;
+}
+.hr:last-child { margin-right: 0; }
+#hourly .hr { -webkit-flex: 1; flex: 1; width: auto; }
+.hr-time { font-size: 16px; font-weight: 600; color: #4f4a41; }
+.hr-icon { height: 52px; margin: 4px 0 2px; }
+.hr-temp { font-size: 24px; font-weight: 500; white-space: nowrap; }
+.hr-lo { font-size: 19px; font-weight: 400; color: #8a8375; }
+.hr-rain { font-size: 15px; color: #2f6fb8; margin-top: 4px; }
+.hr-rain.low { color: #a39d90; }
+#today-detail { font-size: 16px; color: #4f4a41; margin-top: 12px; line-height: 1.4; max-height: 66px; overflow: hidden; }
+#today-detail .upd { font-size: 13px; color: #a39d90; }
+
+/* Calendar */
+#cal-list { margin-top: 6px; }
+.cal-day { font-size: 14px; font-weight: 700; color: #8a8375; margin: 6px 0 2px; }
+.cal-row {
+  display: -webkit-flex; display: flex;
+  -webkit-align-items: center; align-items: center;
+  font-size: 18px; padding: 3px 0;
+}
+.cal-time { width: 96px; color: #5f5a50; font-size: 15px; -webkit-flex-shrink: 0; flex-shrink: 0; }
+.cal-dot { width: 10px; height: 10px; border-radius: 5px; margin-right: 10px; -webkit-flex-shrink: 0; flex-shrink: 0; }
+.cal-title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cal-empty { font-size: 17px; color: #8a8375; margin-top: 10px; }
+
+/* Calendar day view (tap the calendar card) */
+#detail { left: 24px; top: 246px; width: 1232px; height: 530px; z-index: 5; overflow: hidden; box-shadow: 0 10px 40px rgba(0, 0, 0, 0.25); }
+#detail-hint { font-size: 14px; color: #a39d90; }
+#detail-body { margin-top: 12px; }
+#detail-body.cols { -webkit-column-count: 2; column-count: 2; -webkit-column-gap: 48px; column-gap: 48px; }
+/* Right now */
+.dt-grid { -webkit-column-count: 2; column-count: 2; -webkit-column-gap: 48px; column-gap: 48px; }
+.dt-row {
+  display: -webkit-flex; display: flex; -webkit-justify-content: space-between; justify-content: space-between;
+  padding: 6px 0; border-bottom: 1px solid #eee5d5; font-size: 18px;
+  -webkit-column-break-inside: avoid; break-inside: avoid;
+}
+.dt-k { color: #8a8375; margin-right: 16px; white-space: nowrap; }
+.dt-v { text-align: right; }
+.dt-sub { font-size: 14px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: #8a8375; margin: 18px 0 8px; }
+.dt-hours { display: -webkit-flex; display: flex; }
+.dt-hours .hr { width: 92px; margin-right: 8px; }
+.dt-hours .hr:last-child { margin-right: 0; }
+.dt-hours .hr-icon { height: 40px; }
+/* This week */
+.dw-p { font-size: 14px; line-height: 1.35; margin-bottom: 9px; color: #5f5a50; -webkit-column-break-inside: avoid; break-inside: avoid; }
+.dw-p b { color: #2a2925; font-size: 15px; }
+/* Top stories */
+.dn-s { margin-bottom: 12px; -webkit-column-break-inside: avoid; break-inside: avoid; }
+.dn-t { font-size: 17px; font-weight: 600; line-height: 1.25; }
+.dn-a { font-size: 14px; line-height: 1.35; color: #5f5a50; margin-top: 2px; }
+/* Earthquake */
+.dq { display: -webkit-flex; display: flex; }
+.dq-map { position: relative; width: 460px; height: 450px; border-radius: 14px; overflow: hidden; -webkit-flex-shrink: 0; flex-shrink: 0; margin-right: 32px; background: #c9d6df; }
+.dq-map img.shake { position: static; width: 460px; height: 450px; object-fit: cover; }
+.dq-info { -webkit-flex: 1; flex: 1; min-width: 0; }
+.dq-info .dt-row { font-size: 17px; padding: 5px 0; }
+.dq-o { font-size: 15px; padding: 3px 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dq-o b { display: inline-block; width: 46px; }
+#stage.dark .dt-row { border-color: #2a2e35; }
+#stage.dark .dw-p, #stage.dark .dn-a { color: #8f8a80; }
+#stage.dark .dw-p b { color: #a29d93; }
+#stage.dark .dq-map { opacity: 0.75; }
+.cf-row {
+  display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center;
+  padding: 7px 0; border-bottom: 1px solid #eee5d5; font-size: 20px;
+  -webkit-column-break-inside: avoid; break-inside: avoid;
+}
+.cf-row.past { opacity: 0.45; }
+.cf-time { width: 200px; font-size: 16px; color: #5f5a50; -webkit-flex-shrink: 0; flex-shrink: 0; }
+.cf-title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cf-cal { font-size: 13px; color: #a39d90; margin-left: 10px; -webkit-flex-shrink: 0; flex-shrink: 0; }
+#stage.dark .cf-row { border-color: #2a2e35; }
+#stage.dark .cf-time { color: #a8a399; }
+#stage.dark #detail { box-shadow: 0 10px 40px rgba(0, 0, 0, 0.6); }
+
+/* Top stories */
+#news { margin-top: 6px; }
+.story { font-size: 15px; line-height: 22px; padding: 1px 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.story .sec { font-size: 12px; font-weight: 700; color: #8a8375; text-transform: uppercase; letter-spacing: 0.5px; margin-right: 6px; }
+.none { font-size: 15px; color: #8a8375; line-height: 22px; }
+
+/* Earthquake */
+#quake-body { margin-top: 10px; }
+#quake-body.with-map { padding-right: 128px; }
+.qk-top { display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center; }
+.qk-mag {
+  width: 58px; height: 58px; border-radius: 29px; -webkit-flex-shrink: 0; flex-shrink: 0;
+  color: #fff; font-size: 22px; font-weight: 700; text-align: center; line-height: 58px;
+  margin-right: 12px;
+}
+.qk-place { font-size: 18px; font-weight: 500; line-height: 1.25; }
+.qk-meta { font-size: 15px; color: #5f5a50; margin-top: 10px; line-height: 1.5; }
+#quake-map, #quake-loc {
+  position: absolute; right: 14px; bottom: 14px;
+  width: 120px; height: 120px; object-fit: cover;
+  border-radius: 12px; border: 1px solid #e6dccb;
+}
+/* Location map built from map tiles, with a dot on the quake */
+#quake-loc { overflow: hidden; background: #c9d6df; }
+.tilemap img { position: absolute; width: 256px; height: 256px; }
+.tilemap .dot {
+  position: absolute; width: 14px; height: 14px; border-radius: 9px;
+  background: #d62d20; border: 2px solid #fff; box-shadow: 0 0 0 4px rgba(214, 45, 32, 0.35);
+}
+.tilemap .credit { position: absolute; right: 4px; bottom: 2px; font-size: 8px; color: #444; background: rgba(255, 255, 255, 0.7); padding: 0 2px; }
+
+#footer {
+  position: absolute; left: 28px; right: 28px; bottom: 6px;
+  font-size: 11px; color: #a39d90;
+}
+.err { color: #b0522c; font-size: 16px; margin-top: 10px; }
+
+/* Night sky header (sunset to sunrise): light text over the dark sky */
+#stage.night #hello, #stage.night #date { color: #eef0f4; }
+#stage.night #quote { color: #f0c977; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.7); }
+#stage.night #quote .who { color: #d2ad62; }
+#stage.night #clockbox { background: rgba(24, 31, 52, 0.85); color: #eef0f4; }
+#stage.night #location { background: #2a3350; border-color: #3a4566; color: #d5dae6; }
+
+/* Dark mode (from darkModeAt until the screen turns off) */
+/* Text is a soft warm gray instead of white so it isn't glaring in a dark room. */
+#stage.dark { background: #121418; color: #a29d93; }
+#stage.dark #hello, #stage.dark #date, #stage.dark #clockbox { color: #a29d93; }
+#stage.dark #quote { color: #c9a45c; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8); }
+#stage.dark #quote .who { color: #a88a4f; }
+#stage.dark #clockbox { background: rgba(18, 20, 24, 0.85); }
+#stage.dark #location { background: #1f2329; border-color: #2e333b; color: #8f8a80; }
+#stage.dark #trash, #stage.dark #alert, #stage.dark .qk-mag { color: #c9c4ba; }
+#stage.dark #trash.blue { background: #1d4689; }
+#stage.dark #trash.green { background: #1b6635; }
+#stage.dark .hr-rain { color: #4f7fb3; }
+#stage.dark .hr-rain.low { color: #6c675f; }
+#stage.dark #quake-map, #stage.dark #quake-loc { opacity: 0.6; border-color: #2a2e35; }
+#stage.dark .card { background: #1b1e23; border-color: #2a2e35; }
+#stage.dark .card-title, #stage.dark .cal-day, #stage.dark .cal-empty, #stage.dark .none { color: #8f8a80; }
+#stage.dark #now-meta, #stage.dark #now-extra, #stage.dark #today-summary, #stage.dark .cal-time,
+#stage.dark .qk-meta, #stage.dark .story .sec, #stage.dark #today-detail { color: #a8a399; }
+#stage.dark .hr { background: #23272d; }
+#stage.dark .hr-time { color: #8f8a80; }
+#stage.dark #scene { -webkit-filter: brightness(0.6); filter: brightness(0.6); }
+#stage.dark #footer { color: #5d5a55; }
+
+#blackout { position: absolute; left: 0; top: 0; width: 1280px; height: 800px; background: #000; z-index: 10; }

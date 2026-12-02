@@ -1,0 +1,24 @@
+# Personal settings (calendar links, address, location) - copy config.example.js
+dashboard/config.js
+
+# Frame backups, firmware images, downloaded tools, signing key
+backups/
+patched/
+tools/
+*.img
+*.keystore
+frame-screen.png
+
+# Build output and caches
+kiosk/build/
+__pycache__/
+*.pyc
+
+# Someone else's code kept for reference
+upstream-kiosk/
+
+# Local probes with personal location / not used
+scripts/check_sources.py
+scripts/nws_grid_peek.py
+scripts/ui.py
+scripts/Play.java

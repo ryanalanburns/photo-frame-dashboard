@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1280, initial-scale=1, user-scalable=no">
+<title>Home</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="stage">
+  <header id="header">
+    <div id="scene">
+      <svg id="scene-svg" width="1280" height="230" viewBox="0 0 1280 230" xmlns="http://www.w3.org/2000/svg"></svg>
+      <canvas id="scene-fx" width="1280" height="230"></canvas>
+    </div>
+    <div id="greeting">
+      <div id="hello">Hello</div>
+      <div id="date"></div>
+      <div id="quote"></div>
+    </div>
+    <div id="topright">
+      <div id="clockbox">
+        <div id="location"></div>
+        <div id="clock"><span id="clock-hm">--:--</span><span id="clock-ampm"></span></div>
+        <div id="trash" class="hidden"><span id="trash-label"></span></div>
+      </div>
+    </div>
+    <div id="alert" class="hidden"></div>
+  </header>
+
+  <div class="card" id="now-card">
+    <div class="card-title">Right now</div>
+    <div id="now-main">
+      <div id="now-temp">--°</div>
+      <div id="now-icon"></div>
+    </div>
+    <div id="now-cond"></div>
+    <div id="now-meta"></div>
+    <div id="now-extra"></div>
+  </div>
+
+  <div class="card" id="hourly-card">
+    <div class="card-head">
+      <div class="card-title">This week</div>
+      <div id="today-summary"></div>
+    </div>
+    <div id="hourly"></div>
+  </div>
+
+  <div class="card" id="cal-card">
+    <div class="card-title">Calendar</div>
+    <div id="cal-list"></div>
+  </div>
+
+  <!-- Detail view: opens when a card is tapped; tap again to close. -->
+  <div class="card hidden" id="detail">
+    <div class="card-head">
+      <div class="card-title" id="detail-title"></div>
+      <div id="detail-hint">Tap to close</div>
+    </div>
+    <div id="detail-body"></div>
+  </div>
+
+  <div class="card" id="out-card">
+    <div class="card-title">Top stories · NYT</div>
+    <div id="news"></div>
+  </div>
+
+  <div class="card" id="quake-card">
+    <div class="card-title">Latest earthquake</div>
+    <div id="quake-body"></div>
+    <img id="quake-map" class="hidden" alt="">
+    <div id="quake-loc" class="tilemap hidden"></div>
+  </div>
+
+  <div id="footer"></div>
+  <div id="blackout" class="hidden"></div>
+</div>
+<script src="config.js"></script>
+<script src="quotes.js"></script>
+<script src="ics.js"></script>
+<script src="scene.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
