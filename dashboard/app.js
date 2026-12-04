@@ -367,7 +367,7 @@
     return t.getTime();
   }
   function trashDue() {
-    if (!trash || !trash.at) { return true; }
+    if (!trash || !trash.at || trash.recycleEvery === undefined) { return true; }
     var n = now().getTime();
     if (n - trash.at > 8 * DAY) { return true; }
     return trash.at < lastThursdayCheckTime(now());
@@ -379,17 +379,19 @@
     getJSON(trashURL(), function (err, j) {
       trashBusy = false;
       if (err || !j || !j.data) { return; }
-      var res = j.data.residential || [], recycle = [], waste = [], weekly = [];
+      var res = j.data.residential || [], recycle = [], waste = [], weekly = [], recycleEvery = 0;
       for (var i = 0; i < res.length; i++) {
         var c = res[i], days = c.nextServiceDays || [];
         var isRec = /recycl/i.test(c.wasteTypeDescription || '');
         if (isRec) { recycle = recycle.concat(days); } else { waste = waste.concat(days); }
+        if (isRec && c.numberOfPickupsPeriodUnit === 'W') { recycleEvery = +c.numberOfPickupsPeriodLength || 0; }
         if (!isRec && c.numberOfPickupsPeriodUnit === 'W' && +c.numberOfPickupsPeriodLength === 1) {
           var names = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
           for (var w = 0; w < 7; w++) { if (c[names[w] + 'Pickups'] > 0) { weekly.push(w); } }
         }
       }
-      trash = { at: now().getTime(), recycle: recycle, trash: waste, weeklyTrash: weekly };
+      recycle.sort();
+      trash = { at: now().getTime(), recycle: recycle, trash: waste, weeklyTrash: weekly, recycleEvery: recycleEvery };
       save('trash', trash);
       renderTrash();
     });
@@ -400,6 +402,17 @@
     if (trash.trash.indexOf(k) >= 0) { return true; }
     return trash.weeklyTrash && trash.weeklyTrash.indexOf(d.getDay()) >= 0;
   }
+  // Republic's list leaves out the very next pickup, so count back from the
+  // first listed recycling day by its cycle (every N weeks) to fill the gap.
+  function isRecycleDay(d) {
+    if (!trash || !trash.recycle) { return false; }
+    if (trash.recycle.indexOf(dayKey(d)) >= 0) { return true; }
+    if (!trash.recycleEvery || !trash.recycle.length) { return false; }
+    var f = trash.recycle[0].split('-');
+    var first = new Date(+f[0], +f[1] - 1, +f[2]).getTime();
+    var diff = Math.round((first - startOfDay(d)) / DAY);
+    return diff > 0 && diff % (7 * trash.recycleEvery) === 0;
+  }
   function renderTrash() {
     var box = $('trash');
     if (!trash) { box.className = 'hidden'; return; }
@@ -409,10 +422,10 @@
     var cands = [today, tomorrow];
     for (var i = 0; i < cands.length; i++) {
       var k = dayKey(cands[i]);
-      if (trash.recycle.indexOf(k) >= 0 || isTrashDay(cands[i])) { day = cands[i]; break; }
+      if (isRecycleDay(cands[i]) || isTrashDay(cands[i])) { day = cands[i]; break; }
     }
     if (!day) { box.className = 'hidden'; return; }
-    if (trash.recycle.indexOf(dayKey(day)) >= 0) {
+    if (isRecycleDay(day)) {
       // recycling goes out with the trash: half blue, half green
       box.className = 'both';
       $('trash-label').innerHTML = '<span class="half blue">TRASH</span><span class="half green">RECYCLE</span>';
