@@ -16,7 +16,7 @@ Inspired by [wesbos/photo-frame-dashboard](https://github.com/wesbos/photo-frame
 | This week: 7-day forecast | National Weather Service | with weather |
 | Calendar: today and tomorrow | Google Calendar "secret iCal" links (any number of calendars) | every 15 min |
 | Top stories | New York Times (RSS feed, or the [Top Stories API](https://developer.nytimes.com/docs/top-stories-product/1/overview) with a key). Duplicates are removed, at most 2 per section | hourly |
-| Latest earthquake, with a location map | [USGS](https://earthquake.usgs.gov/earthquakes/feed/), map tiles from Esri | every 20 min |
+| Earthquake of the Day: the biggest since midnight, with a location map | [USGS](https://earthquake.usgs.gov/earthquakes/feed/), map tiles from Esri | every 20 min |
 | Weather alerts banner | National Weather Service | every 5 min |
 | Trash / recycling day (under the clock) | Republic Services pickup schedule | weekly |
 
@@ -57,7 +57,7 @@ It's a touchscreen, so tapping a card opens a full-size view; tap anywhere to cl
 | Calendar: all of today | Right now: every reading + next 12 hours |
 | --- | --- |
 | ![](docs/screenshots/detail-calendar.png) | ![](docs/screenshots/detail-now.png) |
-| **Top stories with summaries** | **Earthquake: big map + largest quakes today** |
+| **Top stories with summaries** | **Earthquake of the Day: big map + next-largest quakes today** |
 | ![](docs/screenshots/detail-news.png) | ![](docs/screenshots/detail-quake.png) |
 
 ## The hardware

@@ -608,9 +608,9 @@
     return ['Top stories · The New York Times · updated ' + fmtTime(news.at), html, 'cols'];
   }
 
-  // Earthquake: big map, full details, and the largest other quakes today
+  // Earthquake of the day: big map, full details, and the next-largest quakes today
   function detailQuake() {
-    if (!quake) { return ['Latest earthquake', '<div class="cal-empty">Checking USGS…</div>']; }
+    if (!quake || quake.none) { return ['Earthquake of the Day', '<div class="cal-empty">' + (quake ? 'No earthquakes yet today' : 'Checking USGS…') + '</div>']; }
     var q = quake, t = new Date(q.time), map = '';
     if (q.map) { map = '<img class="shake" src="' + esc(q.map) + '" alt="">'; }
     else if (q.lat != null) { map = locMap(q.lat, q.lon, 4, 460, 450); }
@@ -624,37 +624,60 @@
       dtRow('Alert level', q.alert ? q.alert.charAt(0).toUpperCase() + q.alert.slice(1) : null);
     var others = '';
     if (q.others && q.others.length) {
-      others = '<div class="dt-sub">Largest in the last 24 hours' + (q.count ? ' · ' + q.count + ' quakes in all' : '') + '</div>';
+      others = '<div class="dt-sub">Next largest today' + (q.count ? ' · ' + q.count + ' quakes in all' : '') + '</div>';
       for (var i = 0; i < q.others.length; i++) {
         var o = q.others[i];
         others += '<div class="dq-o"><b>' + o.mag.toFixed(1) + '</b>' + esc(o.place || '') + ' · ' + ago(o.time) + '</div>';
       }
     }
-    return ['Latest earthquake · USGS · checked ' + fmtTime(q.checked),
+    return ['Earthquake of the Day · USGS · checked ' + fmtTime(q.checked),
       '<div class="dq"><div class="dq-map tilemap">' + map + '</div><div class="dq-info">' + info + others + '</div></div>'];
   }
 
-  // ---- latest earthquake (USGS), checked every hour ----
+  // ---- earthquake of the day (USGS), checked every 20 min ----
+  // The biggest quake since local midnight. It only changes when a larger one happens.
   var quake = load('quake');
+  function quakeInfo(f, today, count, checked) {
+    var p = f.properties;
+    return { id: f.id, day: today, mag: p.mag, place: p.title || p.place, time: p.time, depth: f.geometry.coordinates[2],
+      lon: f.geometry.coordinates[0], lat: f.geometry.coordinates[1], url: p.url, detail: p.detail, map: null, checked: checked,
+      felt: p.felt, tsunami: p.tsunami, alert: p.alert, count: count, others: [] };
+  }
   function fetchQuake() {
     getJSON('https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/all_day.geojson', function (err, j) {
       if (err || !j || !j.features) { renderQuake(); return; }
-      var f = j.features.slice().sort(function (a, b) { return b.properties.time - a.properties.time; })[0];
-      if (!f) { renderQuake(); return; }
-      var p = f.properties;
-      var q = { id: f.id, mag: p.mag, place: p.title || p.place, time: p.time, depth: f.geometry.coordinates[2],
-        lon: f.geometry.coordinates[0], lat: f.geometry.coordinates[1], url: p.url, map: null, checked: Date.now(),
-        felt: p.felt, tsunami: p.tsunami, alert: p.alert, count: j.features.length, others: [] };
-      var big = j.features.slice().sort(function (a, b) { return (b.properties.mag || 0) - (a.properties.mag || 0); });
-      for (var bi = 0; bi < big.length && q.others.length < 8; bi++) {
-        if (big[bi].id === f.id || big[bi].properties.mag == null) { continue; }
-        q.others.push({ mag: big[bi].properties.mag, place: big[bi].properties.place || big[bi].properties.title, time: big[bi].properties.time });
+      var d = now(), today = dayKey(d), since = startOfDay(d);
+      var todays = [];
+      for (var i = 0; i < j.features.length; i++) {
+        var fp = j.features[i].properties;
+        if (fp.time >= since && fp.mag != null) { todays.push(j.features[i]); }
       }
-      if (quake && quake.id === q.id && quake.mapChecked && quake.map) { q.map = quake.map; q.mapChecked = quake.mapChecked; }
+      // biggest first; on a tie the earlier one stays on top
+      todays.sort(function (a, b) { return (b.properties.mag - a.properties.mag) || (a.properties.time - b.properties.time); });
+      if (!todays.length) {
+        quake = { day: today, none: true, checked: Date.now() }; save('quake', quake); renderQuake(); return;
+      }
+      var top = todays[0], q;
+      var keep = quake && !quake.none && quake.day === today && quake.mag >= top.properties.mag;
+      if (keep) {
+        q = quake;
+        for (var k = 0; k < todays.length; k++) {
+          if (todays[k].id === quake.id) { var upd = quakeInfo(todays[k], today, 0, 0); q.felt = upd.felt; q.tsunami = upd.tsunami; q.alert = upd.alert; }
+        }
+      } else {
+        q = quakeInfo(top, today, 0, 0);
+        if (quake && quake.id === q.id && quake.map) { q.map = quake.map; q.mapChecked = quake.mapChecked; }
+      }
+      q.checked = Date.now(); q.count = todays.length; q.others = [];
+      for (var bi = 0; bi < todays.length && q.others.length < 8; bi++) {
+        if (todays[bi].id === q.id) { continue; }
+        q.others.push({ mag: todays[bi].properties.mag, place: todays[bi].properties.place || todays[bi].properties.title, time: todays[bi].properties.time });
+      }
       quake = q; save('quake', quake); renderQuake();
-      if (!p.detail) { return; }
-      getJSON(p.detail, function (e2, dj) {
-        if (e2 || !dj || !dj.properties || !dj.properties.products) { return; }
+      // look for a USGS map once per quake, and again hourly until one is published
+      if (!q.detail || q.map || (q.mapChecked && Date.now() - q.mapChecked < 3600000)) { return; }
+      getJSON(q.detail, function (e2, dj) {
+        if (e2 || !dj || !dj.properties || !dj.properties.products || !quake || quake.id !== q.id) { return; }
         quake.map = findMap(dj.properties.products);
         quake.mapChecked = Date.now();
         save('quake', quake); renderQuake();
@@ -688,7 +711,11 @@
   }
   function renderQuake() {
     var body = $('quake-body'), img = $('quake-map');
-    if (!quake) { body.innerHTML = '<div class="cal-empty">Checking USGS…</div>'; return; }
+    if (!quake || quake.none) {
+      body.innerHTML = '<div class="cal-empty">' + (quake ? 'No earthquakes yet today' : 'Checking USGS…') + '</div>';
+      body.className = ''; img.className = 'hidden'; $('quake-loc').className = 'tilemap hidden';
+      refreshDetail('quake'); return;
+    }
     var mag = quake.mag == null ? '?' : quake.mag.toFixed(1);
     body.innerHTML = '<div class="qk-top"><div class="qk-mag" style="background:' + magColor(quake.mag || 0) + '">' + mag + '</div>' +
       '<div class="qk-place">' + esc(quake.place || 'Unknown location') + '</div></div>' +
